@@ -7,34 +7,57 @@ on:
     paths:
       - ".github/workflows/build.yml"
       - "README.md"
+      - "patches/**"
 
 permissions:
   contents: read
 
 jobs:
-  upstream-baseline:
-    name: Build pinned Amethyst baseline (diagnostic)
+  vexor-legacy:
+    name: Build VEXOR Legacy unsigned IPA
     runs-on: macos-latest
     timeout-minutes: 45
+
     steps:
       - name: Checkout VEXOR Legacy
         uses: actions/checkout@v4
+
       - name: Install ldid
         run: brew install ldid
-      - name: Checkout pinned upstream source
+
+      - name: Checkout pinned Amethyst source
         run: |
           git clone https://github.com/staturnzz/amethyst.git upstream
           cd upstream
           git checkout 61ce86d7d3f00e5395f4d42bebda0e5dce04946a
-      - name: Build unsigned upstream IPA
+
+      - name: Apply VEXOR Legacy patches
+        run: |
+          git -C upstream apply "$GITHUB_WORKSPACE/patches/0001-vexor-branding-and-package-managers.patch"
+          git -C upstream diff --check
+
+      - name: Build unsigned IPA
         working-directory: upstream/Amethyst
         run: |
-          chmod +x buildipa.sh
-          ./buildipa.sh
-      - name: Upload diagnostic IPA
+          xcodebuild clean build \
+            -project Amethyst.xcodeproj \
+            -scheme Amethyst \
+            -sdk iphoneos \
+            -configuration Release \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            INFOPLIST_KEY_CFBundleDisplayName="VEXOR Legacy"
+          strip build/Release-iphoneos/Amethyst.app/Amethyst
+          ldid -S build/Release-iphoneos/Amethyst.app/Amethyst
+          mkdir -p build/Release-iphoneos/Payload
+          mv build/Release-iphoneos/Amethyst.app build/Release-iphoneos/Payload/
+          ditto -c -k --sequesterRsrc --keepParent build/Release-iphoneos/Payload VEXOR-Legacy-unsigned.ipa
+
+      - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: amethyst-upstream-baseline-unsigned
-          path: upstream/Amethyst/Amethyst.ipa
+          name: VEXOR-Legacy-unsigned-IPA
+          path: upstream/Amethyst/VEXOR-Legacy-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
