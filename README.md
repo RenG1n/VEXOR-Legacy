@@ -9,12 +9,12 @@ A legacy-device jailbreak project based on the Amethyst codebase, customized for
 - Package managers: Sileo + Zebra (both selected automatically on a fresh bootstrap)
 
 ## Development status
-**Stage 1 — source customization and CI build.** The build workflow checks out a pinned upstream revision, applies the VEXOR patch set, and attempts to produce an unsigned IPA. A successful build proves compilation only; it does not prove jailbreak reliability on physical hardware.
+**Stage 1 — source customization and CI build.** The build workflow checks out a pinned upstream revision, applies deterministic VEXOR customizations from `scripts/apply_vexor_patches.py`, and attempts to produce an unsigned IPA. A successful build proves compilation only; it does not prove jailbreak reliability on physical hardware.
 
 Upstream source: https://github.com/staturnzz/amethyst  
 Pinned revision: `61ce86d7d3f00e5395f4d42bebda0e5dce04946a`
 
-The upstream project is MIT-licensed. Its copyright and license must be retained. Third-party components and bundled packages have separate licensing and redistribution terms that must be checked before publishing release binaries.
+The upstream project is MIT-licensed. Its copyright and license are preserved in `UPSTREAM-LICENSES/Amethyst-MIT.txt`. Third-party components and bundled packages have separate licensing and redistribution terms that must be checked before publishing release binaries.
 
 ## Build
 Open **Actions → VEXOR Legacy CI → Run workflow**. The workflow runs on a macOS GitHub-hosted runner and uploads an unsigned IPA artifact when successful.
