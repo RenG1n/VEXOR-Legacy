@@ -1,27 +1,27 @@
 # VEXOR Legacy
 
-A legacy-device jailbreak project based on the Amethyst codebase, with a custom VEXOR identity and installation defaults.
+A legacy-device jailbreak project based on the Amethyst codebase, customized for the VEXOR identity and iPhone 6 target.
 
-## Target device
-- iPhone 6 (iPhone7,2), Apple A8, arm64
-- iOS 12.5.8
-- Procursus bootstrap
-- Sileo and Zebra are intended to be installed together
+## Target
+- Device: iPhone 6 (iPhone7,2), Apple A8, arm64
+- Firmware target: iOS 12.5.8
+- Bootstrap: Procursus
+- Package managers: Sileo + Zebra (both selected automatically on a fresh bootstrap)
 
 ## Development status
-**Stage 0 — upstream build pipeline validation.** The first CI workflow builds the pinned upstream Amethyst revision as an unmodified baseline. This verifies the macOS/Xcode build environment before VEXOR-specific source changes are applied. The resulting artifact is diagnostic, not a VEXOR-branded release.
+**Stage 1 — source customization and CI build.** The build workflow checks out a pinned upstream revision, applies the VEXOR patch set, and attempts to produce an unsigned IPA. A successful build proves compilation only; it does not prove jailbreak reliability on physical hardware.
 
 Upstream source: https://github.com/staturnzz/amethyst  
 Pinned revision: `61ce86d7d3f00e5395f4d42bebda0e5dce04946a`
 
-The upstream project is licensed under MIT. Preserve its license and attribution. Audit third-party components and package licenses separately before redistribution.
+The upstream project is MIT-licensed. Its copyright and license must be retained. Third-party components and bundled packages have separate licensing and redistribution terms that must be checked before publishing release binaries.
 
 ## Build
-GitHub Actions uses a macOS runner with Xcode. Start the workflow from **Actions → VEXOR Legacy CI → Run workflow**. The unsigned IPA is uploaded as a diagnostic artifact if the build succeeds.
+Open **Actions → VEXOR Legacy CI → Run workflow**. The workflow runs on a macOS GitHub-hosted runner and uploads an unsigned IPA artifact when successful.
 
-No Apple signing certificate, provisioning profile, or private signing key belongs in this repository. An unsigned IPA must be signed through an appropriate sideloading method before installation.
+The IPA is unsigned. It must be signed through an appropriate sideloading method before installation. No Apple signing certificates, provisioning profiles, or private keys are stored here.
 
-## Safety and compatibility
-This project is experimental. Successful compilation does not prove that the jailbreak works on a physical iPhone 6 running iOS 12.5.8. Test only after reviewing changes and understanding restore/recovery risks.
+## Compatibility and safety
+This is experimental software. Do not assume compatibility until tested on the exact device and firmware. Keep a recoverable backup and understand the restore process before testing. The project does not guarantee recovery from device or filesystem failures.
 
-Never commit Apple account credentials, certificates, private keys, device identifiers, or other secrets.
+Never commit Apple credentials, certificates, private keys, device identifiers, or other secrets.
