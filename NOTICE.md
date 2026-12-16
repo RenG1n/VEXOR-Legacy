@@ -2,7 +2,7 @@
 
 ## Amethyst
 
-VEXOR Legacy currently applies a small patch set to the upstream Amethyst source at commit
+VEXOR Legacy currently applies deterministic customizations to the upstream Amethyst source at commit
 `61ce86d7d3f00e5395f4d42bebda0e5dce04946a`.
 
 - Upstream repository: https://github.com/staturnzz/amethyst
@@ -11,7 +11,7 @@ VEXOR Legacy currently applies a small patch set to the upstream Amethyst source
 - The upstream license text is preserved in [Amethyst-MIT.txt](UPSTREAM-LICENSES/Amethyst-MIT.txt).
 
 The Amethyst source is fetched by CI at the pinned revision rather than copied into this repository.
-VEXOR-specific modifications are kept in `patches/`.
+VEXOR-specific source transformations are maintained in `scripts/apply_vexor_patches.py`.
 
 ## Bundled packages
 
