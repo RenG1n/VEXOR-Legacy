@@ -1,0 +1,40 @@
+name: VEXOR Legacy CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-baseline:
+    name: Build pinned Amethyst baseline (diagnostic)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout VEXOR Legacy
+        uses: actions/checkout@v4
+      - name: Install ldid
+        run: brew install ldid
+      - name: Checkout pinned upstream source
+        run: |
+          git clone https://github.com/staturnzz/amethyst.git upstream
+          cd upstream
+          git checkout 61ce86d7d3f00e5395f4d42bebda0e5dce04946a
+      - name: Build unsigned upstream IPA
+        working-directory: upstream/Amethyst
+        run: |
+          chmod +x buildipa.sh
+          ./buildipa.sh
+      - name: Upload diagnostic IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: amethyst-upstream-baseline-unsigned
+          path: upstream/Amethyst/Amethyst.ipa
+          if-no-files-found: error
+          retention-days: 7
