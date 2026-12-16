@@ -6,11 +6,14 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/build.yml"
-      - "README.md"
       - "scripts/**"
 
 permissions:
   contents: read
+
+concurrency:
+  group: vexor-legacy-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   vexor-legacy:
