@@ -7,7 +7,7 @@ on:
     paths:
       - ".github/workflows/build.yml"
       - "README.md"
-      - "patches/**"
+      - "scripts/**"
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ permissions:
 jobs:
   vexor-legacy:
     name: Build VEXOR Legacy unsigned IPA
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
@@ -31,10 +31,8 @@ jobs:
           cd upstream
           git checkout 61ce86d7d3f00e5395f4d42bebda0e5dce04946a
 
-      - name: Apply VEXOR Legacy patches
-        run: |
-          git -C upstream apply "$GITHUB_WORKSPACE/patches/0001-vexor-branding-and-package-managers.patch"
-          git -C upstream diff --check
+      - name: Apply VEXOR source customizations
+        run: python3 "$GITHUB_WORKSPACE/scripts/apply_vexor_patches.py" upstream/Amethyst/Amethyst/ui/MainController.m
 
       - name: Build unsigned IPA
         working-directory: upstream/Amethyst
