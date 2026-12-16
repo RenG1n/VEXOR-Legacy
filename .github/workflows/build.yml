@@ -36,12 +36,12 @@ jobs:
           cd upstream
           git checkout 61ce86d7d3f00e5395f4d42bebda0e5dce04946a
 
+      - name: Apply VEXOR source customizations
+        run: python3 "$GITHUB_WORKSPACE/scripts/apply_vexor_patches.py" upstream
+
       - name: Build jailbreak base binaries and bootstrap packages
         working-directory: upstream
         run: make -C basebins package
-
-      - name: Apply VEXOR source customizations
-        run: python3 "$GITHUB_WORKSPACE/scripts/apply_vexor_patches.py" upstream
 
       - name: Build unsigned IPA
         working-directory: upstream/Amethyst
