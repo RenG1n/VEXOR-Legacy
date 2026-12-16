@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the built VEXOR app before packaging it into an IPA."""
+"""Validate the built VEXOR app and its embedded bootstrap packages."""
 
 from pathlib import Path
 import plistlib
@@ -21,7 +21,6 @@ with plist_path.open("rb") as stream:
     info = plistlib.load(stream)
 
 checks = {}
-
 checks["bundle identifier"] = info.get("CFBundleIdentifier") == "com.vexor.legacy"
 checks["display name"] = info.get("CFBundleDisplayName") == "VEXOR Legacy"
 
@@ -48,9 +47,35 @@ if checks["main executable"]:
 else:
     checks["arm64 architecture"] = False
 
-for resource in ("sileo.deb", "zebra.deb", "bootstrap-1500.tar.lzfse"):
-    matches = [path for path in app.rglob(resource) if path.is_file() and path.stat().st_size > 0]
-    checks[f"embedded {resource}"] = bool(matches)
+def find_resource(name):
+    matches = [p for p in app.rglob(name) if p.is_file() and p.stat().st_size > 0]
+    return matches[0] if len(matches) == 1 else None
+
+checks["embedded bootstrap-1500.tar.lzfse"] = find_resource("bootstrap-1500.tar.lzfse") is not None
+
+for package in ("sileo.deb", "zebra.deb"):
+    path = find_resource(package)
+    checks[f"embedded {package}"] = path is not None
+    if path is None:
+        checks[f"valid {package} metadata"] = False
+        continue
+
+    result = subprocess.run(
+        ["dpkg-deb", "--field", str(path), "Package"],
+        check=False, capture_output=True, text=True,
+    )
+    package_name = result.stdout.strip()
+    checks[f"valid {package} metadata"] = result.returncode == 0 and bool(package_name)
+
+    arch_result = subprocess.run(
+        ["dpkg-deb", "--field", str(path), "Architecture"],
+        check=False, capture_output=True, text=True,
+    )
+    architecture = arch_result.stdout.strip()
+    checks[f"{package} architecture"] = (
+        arch_result.returncode == 0
+        and architecture in {"iphoneos-arm", "iphoneos-arm64", "arm64", "all"}
+    )
 
 for name, passed in checks.items():
     print(f"[{'PASS' if passed else 'FAIL'}] {name}")
@@ -59,4 +84,4 @@ failed = [name for name, passed in checks.items() if not passed]
 if failed:
     raise SystemExit("VEXOR app validation failed: " + ", ".join(failed))
 
-print("VEXOR app bundle passed all pre-package checks.")
+print("VEXOR app bundle and embedded package metadata passed validation.")
