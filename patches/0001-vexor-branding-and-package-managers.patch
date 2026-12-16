@@ -1,14 +1,12 @@
 diff --git a/Amethyst/Amethyst/ui/MainController.m b/Amethyst/Amethyst/ui/MainController.m
 --- a/Amethyst/Amethyst/ui/MainController.m
 +++ b/Amethyst/Amethyst/ui/MainController.m
-@@ -186,8 +186,8 @@
-     
-     initSubview(titleIcon, [UIImageView createImage:@"glyph" alpha:0.6f]);
+@@ -188,2 +188,2 @@
 -    initSubview(mainTitle, [UILabel createLabel:@"Amethyst" size:56.0f bold:YES align:NSTextAlignmentCenter]);
 -    initSubview(mainSubtitle, [UILabel createLabel:@"iOS 12-13 jailbreak by @staturnzdev" size:12 bold:NO align:NSTextAlignmentCenter]);
 +    initSubview(mainTitle, [UILabel createLabel:@"VEXOR" size:56.0f bold:YES align:NSTextAlignmentCenter]);
 +    initSubview(mainSubtitle, [UILabel createLabel:@"VEXOR Legacy • iPhone 6 • Experimental" size:12 bold:NO align:NSTextAlignmentCenter]);
-@@ -770,18 +770,8 @@
+@@ -773,16 +773,4 @@
  uint32_t get_install_options(void) {
 -    __block uint32_t flags = 0;
 -    dispatch_async(dispatch_get_main_queue(), ^{
