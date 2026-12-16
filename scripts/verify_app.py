@@ -23,10 +23,14 @@ with plist_path.open("rb") as stream:
 checks = {}
 checks["bundle identifier"] = info.get("CFBundleIdentifier") == "com.vexor.legacy"
 checks["display name"] = info.get("CFBundleDisplayName") == "VEXOR Legacy"
+checks["bundle name"] = info.get("CFBundleName") == "VEXOR"
+checks["executable name"] = info.get("CFBundleExecutable") == "VEXOR"
+checks["app bundle name"] = app.name == "VEXOR.app"
 
 minimum = info.get("MinimumOSVersion")
 try:
-    minimum_tuple = tuple(int(part) for part in str(minimum).split("."))
+    minimum_parts = tuple(int(part) for part in str(minimum).split("."))
+    minimum_tuple = (minimum_parts + (0, 0))[:2]
     checks["iOS 12 deployment target"] = minimum_tuple <= (12, 0)
 except (TypeError, ValueError):
     checks["iOS 12 deployment target"] = False

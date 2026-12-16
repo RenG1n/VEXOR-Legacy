@@ -56,12 +56,13 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             INFOPLIST_KEY_CFBundleDisplayName="VEXOR Legacy" \
-            INFOPLIST_KEY_CFBundleName="VEXOR Legacy"
-          python3 "$GITHUB_WORKSPACE/scripts/verify_app.py" build/Release-iphoneos/Amethyst.app
-          strip build/Release-iphoneos/Amethyst.app/Amethyst
-          ldid -S build/Release-iphoneos/Amethyst.app/Amethyst
+            INFOPLIST_KEY_CFBundleName="VEXOR" \
+            PRODUCT_NAME=VEXOR
+          python3 "$GITHUB_WORKSPACE/scripts/verify_app.py" build/Release-iphoneos/VEXOR.app
+          strip build/Release-iphoneos/VEXOR.app/VEXOR
+          ldid -S build/Release-iphoneos/VEXOR.app/VEXOR
           mkdir -p build/Release-iphoneos/Payload
-          mv build/Release-iphoneos/Amethyst.app build/Release-iphoneos/Payload/
+          mv build/Release-iphoneos/VEXOR.app build/Release-iphoneos/Payload/
           ditto -c -k --sequesterRsrc --keepParent build/Release-iphoneos/Payload VEXOR-Legacy-unsigned.ipa
           unzip -tq VEXOR-Legacy-unsigned.ipa
           test -s VEXOR-Legacy-unsigned.ipa

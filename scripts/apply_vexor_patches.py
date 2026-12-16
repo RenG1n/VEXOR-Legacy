@@ -13,6 +13,7 @@ main_path = root / "Amethyst/Amethyst/ui/MainController.m"
 delegate_path = root / "Amethyst/Amethyst/AppDelegate.m"
 project_path = root / "Amethyst/Amethyst.xcodeproj/project.pbxproj"
 common_path = root / "basebins/libjailbreak/include/common.h"
+credits_path = root / "Amethyst/Amethyst/ui/CreditsController.m"
 
 main = main_path.read_text(encoding="utf-8")
 branding = {
@@ -52,7 +53,20 @@ project = project_path.read_text(encoding="utf-8")
 if "com.staturnz.amethyst" not in project:
     raise SystemExit("upstream bundle identifier not found")
 project = project.replace("com.staturnz.amethyst", "com.vexor.legacy")
+product_line = 'PRODUCT_NAME = "$(TARGET_NAME)";'
+if project.count(product_line) != 2:
+    raise SystemExit("expected exactly two target PRODUCT_NAME settings")
+project = project.replace(product_line, "PRODUCT_NAME = VEXOR;")
 project_path.write_text(project, encoding="utf-8")
+
+credits = credits_path.read_text(encoding="utf-8")
+credit_line = '        addCredit("VEXOR Legacy", "Fork, integration and build", "https://github.com/RenG1n/VEXOR-Legacy"),'
+if 'addCredit("VEXOR Legacy"' not in credits:
+    anchor = "    self.tableData = @[\n"
+    if anchor not in credits:
+        raise SystemExit("could not find credits table insertion point")
+    credits = credits.replace(anchor, anchor + credit_line + "\n", 1)
+    credits_path.write_text(credits, encoding="utf-8")
 
 common = common_path.read_text(encoding="utf-8")
 if "#include <mach/mach.h>" not in common:
@@ -67,6 +81,7 @@ main = main_path.read_text(encoding="utf-8")
 delegate = delegate_path.read_text(encoding="utf-8")
 project = project_path.read_text(encoding="utf-8")
 common = common_path.read_text(encoding="utf-8")
+credits = credits_path.read_text(encoding="utf-8")
 
 checks = {
     "VEXOR title": 'createLabel:@"VEXOR"' in main,
@@ -75,6 +90,8 @@ checks = {
     "valid default theme asset": 'self.themeName = @"Amethyst";' in delegate,
     "VEXOR config marker": 'setValue:@"vexor-legacy" forKey:@"init"' in delegate,
     "VEXOR bundle identifier": "com.vexor.legacy" in project and "com.staturnz.amethyst" not in project,
+    "VEXOR product name": project.count("PRODUCT_NAME = VEXOR;") == 2,
+    "VEXOR credits entry": 'addCredit("VEXOR Legacy"' in credits,
     "Mach declarations": "#include <mach/mach.h>" in common,
 }
 failed = [name for name, ok in checks.items() if not ok]
