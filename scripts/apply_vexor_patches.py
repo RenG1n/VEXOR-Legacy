@@ -14,14 +14,6 @@ delegate_path = root / "Amethyst/Amethyst/AppDelegate.m"
 project_path = root / "Amethyst/Amethyst.xcodeproj/project.pbxproj"
 common_path = root / "basebins/libjailbreak/include/common.h"
 
-def replace_once(path: Path, old: str, new: str) -> str:
-    content = path.read_text(encoding="utf-8")
-    if old not in content:
-        raise SystemExit(f"expected source text not found in {path}: {old!r}")
-    content = content.replace(old, new, 1)
-    path.write_text(content, encoding="utf-8")
-    return content
-
 main = main_path.read_text(encoding="utf-8")
 branding = {
     '    initSubview(mainTitle, [UILabel createLabel:@"Amethyst" size:56.0f bold:YES align:NSTextAlignmentCenter]);':
@@ -47,14 +39,21 @@ if count != 1:
 main_path.write_text(main, encoding="utf-8")
 
 delegate = delegate_path.read_text(encoding="utf-8")
-delegate = delegate.replace('self.themeName = @"Amethyst";', 'self.themeName = @"VEXOR";')
-delegate = delegate.replace('setValue:@"amethyst" forKey:@"init"', 'setValue:@"vexor-legacy" forKey:@"init"')
+delegate_replacements = {
+    'self.themeName = @"Amethyst";': 'self.themeName = @"VEXOR";',
+    'setValue:@"amethyst" forKey:@"init"': 'setValue:@"vexor-legacy" forKey:@"init"',
+}
+for old, new in delegate_replacements.items():
+    if old not in delegate:
+        raise SystemExit(f"expected AppDelegate setting not found: {old}")
+    delegate = delegate.replace(old, new, 1)
 delegate_path.write_text(delegate, encoding="utf-8")
 
 project = project_path.read_text(encoding="utf-8")
 if "com.staturnz.amethyst" not in project:
     raise SystemExit("upstream bundle identifier not found")
-project_path.write_text(project.replace("com.staturnz.amethyst", "com.vexor.legacy"), encoding="utf-8")
+project = project.replace("com.staturnz.amethyst", "com.vexor.legacy")
+project_path.write_text(project, encoding="utf-8")
 
 common = common_path.read_text(encoding="utf-8")
 if "#include <mach/mach.h>" not in common:
@@ -64,12 +63,19 @@ if "#include <mach/mach.h>" not in common:
     common = common.replace(anchor, anchor + "#include <mach/mach.h>\n", 1)
     common_path.write_text(common, encoding="utf-8")
 
+# Re-read files from disk: verification must test the actual patched tree.
+main = main_path.read_text(encoding="utf-8")
+delegate = delegate_path.read_text(encoding="utf-8")
+project = project_path.read_text(encoding="utf-8")
+common = common_path.read_text(encoding="utf-8")
+
 checks = {
     "VEXOR title": 'createLabel:@"VEXOR"' in main,
+    "VEXOR subtitle": 'VEXOR Legacy | iPhone 6 | Experimental' in main,
     "automatic Sileo and Zebra": "return JB_FLAG_INSTALL_SILEO | JB_FLAG_INSTALL_ZEBRA;" in main,
     "VEXOR default theme": 'self.themeName = @"VEXOR";' in delegate,
     "VEXOR config marker": 'setValue:@"vexor-legacy" forKey:@"init"' in delegate,
-    "VEXOR bundle identifier": "com.vexor.legacy" in project,
+    "VEXOR bundle identifier": "com.vexor.legacy" in project and "com.staturnz.amethyst" not in project,
     "Mach declarations": "#include <mach/mach.h>" in common,
 }
 failed = [name for name, ok in checks.items() if not ok]
