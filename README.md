@@ -8,6 +8,7 @@ A legacy-device jailbreak project based on the Amethyst codebase, customized for
 - Bootstrap: Procursus
 - Package managers: Sileo + Zebra (both selected automatically on a fresh bootstrap)
 - Exploit preference: upstream Amethyst selects Trigon by default when the device reports it as recommended; A8 is not excluded by the upstream Trigon support check. Existing saved exploit preferences may be retained.
+- Default background: the bundled Amethyst theme is retained temporarily so the app does not reference a missing VEXOR image asset; custom VEXOR artwork is a later stage.
 
 ## Development status
 **Stage 1 — source customization and CI build.** The workflow checks out a pinned upstream revision, applies deterministic VEXOR customizations, builds the bootstrap components, compiles the iOS app, validates its bundle metadata and embedded package archives, and attempts to produce an unsigned IPA.
