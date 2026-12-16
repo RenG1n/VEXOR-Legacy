@@ -7,9 +7,12 @@ A legacy-device jailbreak project based on the Amethyst codebase, customized for
 - Firmware target: iOS 12.5.8
 - Bootstrap: Procursus
 - Package managers: Sileo + Zebra (both selected automatically on a fresh bootstrap)
+- Exploit preference: upstream Amethyst selects Trigon by default when the device reports it as recommended; A8 is not excluded by the upstream Trigon support check. Existing saved exploit preferences may be retained.
 
 ## Development status
-**Stage 1 — source customization and CI build.** The build workflow checks out a pinned upstream revision, applies deterministic VEXOR customizations from `scripts/apply_vexor_patches.py`, and attempts to produce an unsigned IPA. A successful build proves compilation only; it does not prove jailbreak reliability on physical hardware.
+**Stage 1 — source customization and CI build.** The workflow checks out a pinned upstream revision, applies deterministic VEXOR customizations, builds the bootstrap components, compiles the iOS app, validates its bundle metadata and embedded package archives, and attempts to produce an unsigned IPA.
+
+CI checks are not a substitute for testing on a physical iPhone 6 running iOS 12.5.8. A successful build proves that the artifacts compile and pass static packaging checks; it does not prove that the exploit, bootstrap, package managers, or re-jailbreak flow work reliably on-device.
 
 Upstream source: https://github.com/staturnzz/amethyst  
 Pinned revision: `61ce86d7d3f00e5395f4d42bebda0e5dce04946a`
