@@ -43,7 +43,7 @@ jobs:
         working-directory: upstream
         run: make -C basebins package
 
-      - name: Build unsigned IPA
+      - name: Build and validate unsigned app
         working-directory: upstream/Amethyst
         run: |
           xcodebuild clean build \
@@ -56,11 +56,15 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             INFOPLIST_KEY_CFBundleDisplayName="VEXOR Legacy"
+          python3 "$GITHUB_WORKSPACE/scripts/verify_app.py" build/Release-iphoneos/Amethyst.app
           strip build/Release-iphoneos/Amethyst.app/Amethyst
           ldid -S build/Release-iphoneos/Amethyst.app/Amethyst
           mkdir -p build/Release-iphoneos/Payload
           mv build/Release-iphoneos/Amethyst.app build/Release-iphoneos/Payload/
           ditto -c -k --sequesterRsrc --keepParent build/Release-iphoneos/Payload VEXOR-Legacy-unsigned.ipa
+          unzip -tq VEXOR-Legacy-unsigned.ipa
+          test -s VEXOR-Legacy-unsigned.ipa
+          echo "Unsigned IPA archive validated."
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
