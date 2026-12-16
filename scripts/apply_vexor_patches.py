@@ -40,7 +40,6 @@ main_path.write_text(main, encoding="utf-8")
 
 delegate = delegate_path.read_text(encoding="utf-8")
 delegate_replacements = {
-    'self.themeName = @"Amethyst";': 'self.themeName = @"VEXOR";',
     'setValue:@"amethyst" forKey:@"init"': 'setValue:@"vexor-legacy" forKey:@"init"',
 }
 for old, new in delegate_replacements.items():
@@ -73,7 +72,7 @@ checks = {
     "VEXOR title": 'createLabel:@"VEXOR"' in main,
     "VEXOR subtitle": 'VEXOR Legacy | iPhone 6 | Experimental' in main,
     "automatic Sileo and Zebra": "return JB_FLAG_INSTALL_SILEO | JB_FLAG_INSTALL_ZEBRA;" in main,
-    "VEXOR default theme": 'self.themeName = @"VEXOR";' in delegate,
+    "valid default theme asset": 'self.themeName = @"Amethyst";' in delegate,
     "VEXOR config marker": 'setValue:@"vexor-legacy" forKey:@"init"' in delegate,
     "VEXOR bundle identifier": "com.vexor.legacy" in project and "com.staturnz.amethyst" not in project,
     "Mach declarations": "#include <mach/mach.h>" in common,
