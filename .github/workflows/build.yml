@@ -55,7 +55,8 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            INFOPLIST_KEY_CFBundleDisplayName="VEXOR Legacy"
+            INFOPLIST_KEY_CFBundleDisplayName="VEXOR Legacy" \\
+            INFOPLIST_KEY_CFBundleName="VEXOR Legacy"
           python3 "$GITHUB_WORKSPACE/scripts/verify_app.py" build/Release-iphoneos/Amethyst.app
           strip build/Release-iphoneos/Amethyst.app/Amethyst
           ldid -S build/Release-iphoneos/Amethyst.app/Amethyst
