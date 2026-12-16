@@ -26,13 +26,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install ldid
-        run: brew install ldid
+        run: brew install ldid llvm dpkg
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
 
       - name: Checkout pinned Amethyst source
         run: |
           git clone https://github.com/staturnzz/amethyst.git upstream
           cd upstream
           git checkout 61ce86d7d3f00e5395f4d42bebda0e5dce04946a
+
+      - name: Build jailbreak base binaries and bootstrap packages
+        working-directory: upstream
+        run: make -C basebins package
 
       - name: Apply VEXOR source customizations
         run: python3 "$GITHUB_WORKSPACE/scripts/apply_vexor_patches.py" upstream/Amethyst/Amethyst/ui/MainController.m
